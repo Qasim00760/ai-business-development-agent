@@ -1,7 +1,7 @@
 // Sending agent: spaces emails across the working day and sends the ones that are due.
 import db from '../lib/db.js';
 import config from '../lib/config.js';
-import { sendEmail } from '../lib/mailer.js';
+import { sendEmail, isAuthError } from '../lib/mailer.js';
 import { logEvent } from '../lib/log.js';
 import { planSendTimes } from '../lib/time.js';
 
@@ -89,6 +89,11 @@ export async function sendDue({ limit = 10, now = new Date() } = {}) {
       });
       await logEvent({ campaignId: m.campaign_id, leadId: lead.id, agent: 'sender', action: m.kind === 'followup' ? 'followup_sent' : 'email_sent', detail: `To ${lead.email}: ${m.subject}` });
     } catch (err) {
+      if (isAuthError(err)) {
+        // The account login is wrong, so every email would fail. Keep them scheduled and stop here.
+        await logEvent({ campaignId: m.campaign_id, agent: 'sender', action: 'send_blocked', detail: err.message });
+        throw err;
+      }
       await db.messages.update(m.id, { status: 'failed', error: err.message });
       await logEvent({ campaignId: m.campaign_id, leadId: lead.id, agent: 'sender', action: 'send_failed', detail: err.message });
     }

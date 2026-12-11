@@ -92,3 +92,15 @@ export function timeAgo(value) {
 export function pct(a, b) {
   return b ? Math.round((a / b) * 100) : 0;
 }
+
+/** Plain summary of one run of the background agents. */
+export function tickSummary(r) {
+  if (!r) return { text: '', errors: [] };
+  if (r.error) return { text: '', errors: [r.error] };
+  const errors = [];
+  for (const [key, val] of Object.entries(r)) {
+    if (val && typeof val === 'object' && val.error && !errors.includes(val.error)) errors.push(val.error);
+  }
+  const text = `Sent ${r.send?.sent ?? 0} emails, read ${r.replies?.checked ?? 0} new replies, wrote ${r.followups?.written ?? 0} follow ups.`;
+  return { text, errors };
+}

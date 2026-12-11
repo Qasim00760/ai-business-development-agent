@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 import { ArrowLeft, Check, FileUp, Pause, Play, RefreshCw, Search, Send, Trash2, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
-import { CAMPAIGN_STATUS, LEAD_STATUS, REPLY_TYPE, dateTime, fullName, initials } from '../lib/format';
+import { CAMPAIGN_STATUS, LEAD_STATUS, REPLY_TYPE, dateTime, fullName, initials, tickSummary } from '../lib/format';
 import { Avatar, Badge, Empty, ErrorNote, PageHeader, Spinner, StatusBadge, Tabs } from '../components/ui';
 import StageRail from '../components/StageRail';
 import Funnel from '../components/Funnel';
@@ -451,19 +451,24 @@ function Running({ campaign, reload }) {
   const [busy, setBusy] = useState(null);
   const [note, setNote] = useState(null);
   const upcoming = (messages || []).filter((m) => m.status === 'scheduled').sort((a, b) => (a.scheduled_at < b.scheduled_at ? -1 : 1));
+  const failed = (messages || []).filter((m) => m.status === 'failed');
   async function act(kind) {
     setBusy(kind);
     setNote(null);
     try {
       if (kind === 'run') {
         const r = await api.post('/worker/tick');
-        setNote(`Agents ran. Sent ${r.send?.sent ?? 0}, checked ${r.replies?.checked ?? 0} new emails, wrote ${r.followups?.written ?? 0} follow ups.`);
+        const { text, errors } = tickSummary(r);
+        setNote(errors.length ? { tone: 'error', text: errors.join(' ') } : { tone: 'info', text: `Agents ran. ${text}` });
+      } else if (kind === 'retry') {
+        const r = await api.post(`/campaigns/${campaign.id}/retry-failed`);
+        setNote({ tone: 'info', text: `${r.queued} ${r.queued === 1 ? 'email is' : 'emails are'} back in the queue.` });
       } else {
         await api.post(`/campaigns/${campaign.id}/${kind}`);
       }
       reload();
     } catch (err) {
-      setNote(err.message);
+      setNote({ tone: 'error', text: err.message });
     } finally {
       setBusy(null);
     }
@@ -492,7 +497,19 @@ function Running({ campaign, reload }) {
         )
       }
     >
-      {note && <p className="mb-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-ink-2">{note}</p>}
+      {note && (
+        <p className={`mb-4 rounded-lg px-3 py-2 text-sm ${note.tone === 'error' ? 'bg-red-50 text-red-700' : 'bg-slate-50 text-ink-2'}`}>{note.text}</p>
+      )}
+      {failed.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-100 bg-red-50/60 px-4 py-3 text-sm">
+          <p className="text-red-700">
+            {failed.length} {failed.length === 1 ? 'email' : 'emails'} could not be sent. {failed[0].error}
+          </p>
+          <button type="button" className="btn-secondary" disabled={busy} onClick={() => act('retry')}>
+            {busy === 'retry' ? <Spinner /> : <Send className="h-4 w-4" />} Send again
+          </button>
+        </div>
+      )}
       {upcoming.length > 0 && (
         <div>
           <p className="label mb-2">Next emails</p>

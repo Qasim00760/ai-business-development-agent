@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { CheckCircle2, CircleDashed, RefreshCw } from 'lucide-react';
+import { CheckCircle2, CircleDashed, RefreshCw, XCircle } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
-import { timeAgo } from '../lib/format';
+import { tickSummary, timeAgo } from '../lib/format';
 import { ErrorNote, PageHeader, Spinner } from '../components/ui';
 
 const ITEMS = [
@@ -21,6 +21,19 @@ export default function Settings() {
   const { data, error, reload } = useApi('/session');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  const [check, setCheck] = useState(null);
+  const [checking, setChecking] = useState(false);
+  async function checkEmail() {
+    setChecking(true);
+    setCheck(null);
+    try {
+      setCheck(await api.post('/email/check'));
+    } catch (err) {
+      setCheck({ error: err.message });
+    } finally {
+      setChecking(false);
+    }
+  }
   async function runNow() {
     setBusy(true);
     setResult(null);
@@ -68,16 +81,55 @@ export default function Settings() {
               <button type="button" className="btn-secondary mt-4" disabled={busy} onClick={runNow}>
                 {busy ? <Spinner /> : <RefreshCw className="h-4 w-4" />} Run now
               </button>
-              {result && <pre className="mt-3 max-h-56 overflow-auto rounded-lg bg-slate-50 p-3 text-xs text-ink-2">{JSON.stringify(result, null, 2)}</pre>}
+              {result && <RunResult result={result} />}
             </div>
             <div className="card p-5 text-sm">
               <h2 className="font-semibold">Sending account</h2>
               <p className="mt-1 text-muted">{data.senderEmail || 'Not set'}</p>
-              <p className="mt-3 text-muted">Storage: {data.database === 'supabase' ? 'Supabase' : 'Local file (for trying the app only)'}</p>
+              {data.connections.email && (
+                <>
+                  <button type="button" className="btn-secondary mt-4" disabled={checking} onClick={checkEmail}>
+                    {checking ? <Spinner /> : <RefreshCw className="h-4 w-4" />} Check Gmail login
+                  </button>
+                  {check?.error && <p className="mt-3 text-sm text-red-700">{check.error}</p>}
+                  {check?.sending && (
+                    <ul className="mt-3 space-y-2">
+                      <CheckLine label="Sending email" item={check.sending} />
+                      <CheckLine label="Reading replies" item={check.reading} />
+                    </ul>
+                  )}
+                </>
+              )}
+              <p className="mt-4 text-muted">Storage: {data.database === 'supabase' ? 'Supabase' : 'Local file (for trying the app only)'}</p>
             </div>
           </section>
         </div>
       )}
     </>
+  );
+}
+
+function CheckLine({ label, item }) {
+  return (
+    <li className="flex gap-2">
+      {item.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />}
+      <span>
+        <span className="font-medium">{label}:</span> <span className={item.ok ? 'text-muted' : 'text-red-700'}>{item.ok ? 'works' : item.error}</span>
+      </span>
+    </li>
+  );
+}
+
+function RunResult({ result }) {
+  const { text, errors } = tickSummary(result);
+  return (
+    <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+      {text && <p className="text-ink-2">{text}</p>}
+      {errors.map((e) => (
+        <p key={e} className="mt-1 text-red-700">
+          {e}
+        </p>
+      ))}
+    </div>
   );
 }

@@ -3,10 +3,34 @@ import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
 import config from './config.js';
 import { getState, setState } from './db.js';
+import { friendlyMailError } from './mailer.js';
 
 let testInbox = null;
 export function setTestInbox(fn) {
   testInbox = fn;
+}
+
+function imapClient() {
+  return new ImapFlow({
+    host: config.mail.imapHost,
+    port: config.mail.imapPort,
+    secure: true,
+    auth: { user: config.mail.user, pass: config.mail.appPassword },
+    logger: false,
+  });
+}
+
+/** Checks the Gmail login for reading replies. */
+export async function verifyReading() {
+  if (!config.mail.user || !config.mail.appPassword) return { ok: false, error: 'Add GMAIL_ADDRESS and GMAIL_APP_PASSWORD first.' };
+  const client = imapClient();
+  try {
+    await client.connect();
+    await client.logout();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyMailError(err).message };
+  }
 }
 
 /**
@@ -17,16 +41,14 @@ export async function fetchNewMail({ max = 50 } = {}) {
   if (testInbox) return testInbox();
   if (!config.mail.user || !config.mail.appPassword) return [];
 
-  const client = new ImapFlow({
-    host: config.mail.imapHost,
-    port: config.mail.imapPort,
-    secure: true,
-    auth: { user: config.mail.user, pass: config.mail.appPassword },
-    logger: false,
-  });
+  const client = imapClient();
   const state = (await getState('imap_cursor')) || {};
   const results = [];
-  await client.connect();
+  try {
+    await client.connect();
+  } catch (err) {
+    throw friendlyMailError(err);
+  }
   const lock = await client.getMailboxLock('INBOX');
   try {
     const mailbox = client.mailbox;

@@ -11,6 +11,8 @@ import { buildReport } from './agents/report.js';
 import { bookAndConfirm } from './agents/scheduling.js';
 import { DEFAULT_QUESTIONS } from './agents/qualification.js';
 import { tick } from './worker.js';
+import { verifySending } from './lib/mailer.js';
+import { verifyReading } from './lib/mailbox.js';
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
@@ -244,6 +246,26 @@ app.post('/api/campaigns/:id/draft', wrap(async (req, res) => {
 app.post('/api/campaigns/:id/launch', wrap(async (req, res) => {
   await getCampaign(req.params.id);
   res.json(await launchCampaign(req.params.id));
+}));
+
+// Checks the Gmail login for sending and for reading replies, without sending anything.
+app.post('/api/email/check', wrap(async (req, res) => {
+  const [sending, reading] = await Promise.all([verifySending(), verifyReading()]);
+  res.json({ sending, reading });
+}));
+
+// Puts emails that failed back in the queue, a few minutes apart.
+app.post('/api/campaigns/:id/retry-failed', wrap(async (req, res) => {
+  const campaign = await getCampaign(req.params.id);
+  const failed = await db.messages.find({ campaign_id: campaign.id, status: 'failed' });
+  const gapMs = 2 * 60 * 1000;
+  let i = 0;
+  for (const m of failed) {
+    await db.messages.update(m.id, { status: 'scheduled', scheduled_at: new Date(Date.now() + i * gapMs).toISOString(), error: null });
+    i += 1;
+  }
+  await logEvent({ campaignId: campaign.id, agent: 'owner', action: 'retry_failed', detail: `${failed.length} failed emails queued again.` });
+  res.json({ queued: failed.length });
 }));
 
 app.post('/api/campaigns/:id/pause', wrap(async (req, res) => {

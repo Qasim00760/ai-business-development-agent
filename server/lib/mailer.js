@@ -49,9 +49,38 @@ export async function sendEmail({ to, subject, text, inReplyTo, references = [],
   if (testTransport) {
     await testTransport(mail);
   } else {
-    await getTransporter().sendMail(mail);
+    try {
+      await getTransporter().sendMail(mail);
+    } catch (err) {
+      throw friendlyMailError(err);
+    }
   }
   return { messageId };
+}
+
+/** True when Gmail refused the account name or App Password. */
+export function isAuthError(err) {
+  return Boolean(err && (err.isAuth || err.code === 'EAUTH' || err.authenticationFailed || /535|invalid login|authenticationfailed|invalid credentials/i.test(err.message || '')));
+}
+
+/** Turns Gmail's raw login error into a message the owner can act on. */
+export function friendlyMailError(err) {
+  if (!isAuthError(err)) return err;
+  const e = new Error(
+    `Gmail did not accept the login for ${config.mail.user}. Make a new App Password for this account (Google Account, Security, App passwords), put it in GMAIL_APP_PASSWORD on Vercel and redeploy. Nothing was sent.`,
+  );
+  e.isAuth = true;
+  return e;
+}
+
+/** Checks the Gmail login for sending without sending anything. */
+export async function verifySending() {
+  try {
+    await getTransporter().verify();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: friendlyMailError(err).message };
+  }
 }
 
 export function emailReady() {
