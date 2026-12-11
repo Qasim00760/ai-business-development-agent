@@ -73,7 +73,8 @@ export async function handleQualificationReply(lead, inbound) {
   let fit = String(data.fit ?? '').trim().toLowerCase();
   if (data.fit === true) fit = 'yes';
   if (data.fit === false) fit = 'no';
-  const answeredAll = questions.every((q) => String(answers[q] || '').trim());
+  const filled = Object.values(answers).filter((v) => String(v || '').trim()).length;
+  const answeredAll = questions.every((q) => String(answers[q] || '').trim()) || filled >= questions.length;
   const missing = (data.missing || []).filter((q) => !String(answers[q] || '').trim());
   if (fit !== 'yes' && fit !== 'no' && answeredAll && !campaign.qualification?.criteria) fit = 'yes';
   data.fit = fit;
