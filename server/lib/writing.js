@@ -24,6 +24,9 @@ export const BANNED_PHRASES = [
   'in today\'s fast-paced',
   'at your earliest convenience',
   'i came across your profile',
+  'let me know',
+  'higher value',
+  'game plan',
 ];
 
 export const STYLE_RULES = `Write like one busy professional emailing another. Rules:
@@ -32,7 +35,9 @@ export const STYLE_RULES = `Write like one busy professional emailing another. R
 - Open with one specific detail about the reader or their company taken from the research notes. Never invent facts that are not in the notes.
 - One clear reason this is relevant to them, then one small, low-pressure ask (a short call or a yes/no reply).
 - No greetings like "I hope this finds you well". No flattery. No hype words such as leverage, seamless, robust, cutting-edge, revolutionize, unlock, elevate, synergy.
-- Do not use dashes as punctuation and do not use exclamation marks.
+- Do not use dashes as punctuation, do not join words with hyphens (write "pre IPO" as "before the IPO"), and do not use exclamation marks.
+- Do not guess what the reader needs or feels ("you will likely need", "I know how busy"). Say what you do and why it could fit them.
+- Do not mention money matters about the company such as funding amounts, IPOs or share prices, even if they are in the notes.
 - Subject line: 2 to 6 words, lowercase except names, no clickbait, no punctuation at the end.
 - Sign off with the sender's first name only. Do not add a signature block or an unsubscribe line; the system adds that.`;
 
@@ -43,6 +48,7 @@ export function findStyleProblems(text) {
   if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text)) problems.push('emoji');
   if (/!/.test(text)) problems.push('exclamation mark');
   if (/\s[—–]\s|\s--\s/.test(text)) problems.push('dash used as punctuation');
+  if (/[A-Za-z][\u2010\u2011-][A-Za-z]/.test(text)) problems.push('hyphenated word');
   return problems;
 }
 
