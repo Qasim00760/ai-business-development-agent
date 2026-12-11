@@ -738,7 +738,7 @@ export default function CampaignDetail({ onChange }) {
           />
         </div>
         {tab === 'leads' && <LeadsTab key={`${campaign.status}-${campaign.report.funnel.found}-${campaign.updated_at}`} campaignId={campaign.id} openLead={setLeadId} />}
-        {tab === 'emails' && <EmailsTab key={`${campaign.status}-${campaign.report.emails.sent}`} campaignId={campaign.id} />}
+        {tab === 'emails' && <EmailsTab key={`${campaign.status}-${campaign.report.emails.sent}-${campaign.sample_message_id}-${campaign.updated_at}`} campaignId={campaign.id} />}
         {tab === 'report' && <ReportTab campaign={campaign} />}
         {tab === 'activity' && <EventsTab campaignId={campaign.id} />}
       </section>
