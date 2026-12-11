@@ -41,6 +41,9 @@ export const STYLE_RULES = `Write like one busy professional emailing another. R
 - Subject line: 2 to 6 words, lowercase except names, no clickbait, no punctuation at the end.
 - Sign off with the sender's first name only. Do not add a signature block or an unsubscribe line; the system adds that.`;
 
+// Company money matters the emails must not bring up.
+export const MONEY_TALK = /\b(ipo|initial public offering|funding round|raised \$|series [a-d]\b|valuation|stock exchange|share price|listing on|go(?:ing)? public)\b/i;
+
 // Finds phrases that make a message sound machine written, so they can be rewritten.
 export function findStyleProblems(text) {
   const lower = String(text || '').toLowerCase();
@@ -49,6 +52,7 @@ export function findStyleProblems(text) {
   if (/!/.test(text)) problems.push('exclamation mark');
   if (/\s[—–]\s|\s--\s/.test(text)) problems.push('dash used as punctuation');
   if (/[A-Za-z][\u2010\u2011-][A-Za-z]/.test(text)) problems.push('hyphenated word');
+  if (MONEY_TALK.test(text)) problems.push('mentions company money matters (IPO, funding, shares)');
   return problems;
 }
 

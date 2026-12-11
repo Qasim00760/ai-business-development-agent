@@ -39,7 +39,7 @@ Only use facts that appear in the notes. If something is not in the notes, leave
 Return JSON with these keys:
 "summary": 2 to 4 plain sentences about who the person is, what the company does and anything recent.
 "signals": an array of short strings, each a buying signal found in the notes (for example hiring, new product, funding, expansion, a new role). Empty array if none.
-"hooks": an array of 1 to 3 specific details that could open a personal email.
+"hooks": an array of 1 to 3 specific details that could open a personal email. Hooks must be about the person, their products, customers, hiring or expansion. Never use money matters such as an IPO, funding, valuation or share listing as a hook.
 "priority": an integer 1 to 5, where 5 means strong fit with the offer and a clear recent signal.
 "priority_reason": one short sentence.`;
 
