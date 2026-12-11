@@ -105,8 +105,11 @@ function isAutomatic(headers) {
 export function stripQuoted(text) {
   const lines = String(text).split(/\r?\n/);
   const out = [];
-  for (const line of lines) {
-    if (/^On .{5,200} wrote:\s*$/.test(line.trim())) break;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    // Gmail often wraps the "On <date>, <name> <email> wrote:" line over two or three lines.
+    const joined = lines.slice(i, i + 3).map((l) => l.trim()).join(' ');
+    if (/^On .{5,250}? wrote:/.test(joined) && /^On\s/.test(line.trim())) break;
     if (/^-{2,}\s*Original Message\s*-{2,}/i.test(line.trim())) break;
     if (/^From: .+/.test(line.trim()) && out.length) break;
     if (line.trim().startsWith('>')) continue;
