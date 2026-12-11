@@ -39,6 +39,7 @@ export const STYLE_RULES = `Write like one busy professional emailing another. R
 - Do not guess what the reader needs or feels ("you will likely need", "I know how busy"). Say what you do and why it could fit them.
 - Do not mention money matters about the company such as funding amounts, IPOs or share prices, even if they are in the notes.
 - Subject line: 2 to 6 words, lowercase except names, no clickbait, no punctuation at the end.
+- End with one ask only. Do not add your own line about not being interested; the system adds an opt out line.
 - Sign off with the sender's first name only. Do not add a signature block or an unsubscribe line; the system adds that.`;
 
 // Company money matters the emails must not bring up.

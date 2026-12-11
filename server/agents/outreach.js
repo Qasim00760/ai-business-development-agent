@@ -26,7 +26,7 @@ function senderBrief(campaign) {
 async function writeWithChecks({ system, user }) {
   let { data } = await askJson({ system, user, temperature: 0.7 });
   let problems = findStyleProblems(`${data.subject} ${data.body}`);
-  if (problems.length) {
+  for (let attempt = 0; attempt < 2 && problems.length; attempt += 1) {
     ({ data } = await askJson({
       system,
       user: `${user}\n\nYour last draft broke these rules: ${problems.join(', ')}. Write it again without them.\nLast draft:\n${JSON.stringify(data)}`,
@@ -34,10 +34,12 @@ async function writeWithChecks({ system, user }) {
     }));
     problems = findStyleProblems(`${data.subject} ${data.body}`);
   }
+  const subject = removeHyphens(String(data.subject || '').trim().replace(/[.!?]+$/, ''));
+  const body = removeHyphens(String(data.body || '').trim());
   return {
-    subject: removeHyphens(String(data.subject || '').trim().replace(/[.!?]+$/, '')),
-    body: removeHyphens(String(data.body || '').trim()),
-    problems,
+    subject,
+    body,
+    problems: findStyleProblems(`${subject} ${body}`),
   };
 }
 
