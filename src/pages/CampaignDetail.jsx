@@ -503,7 +503,7 @@ function Running({ campaign, reload }) {
       {failed.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-100 bg-red-50/60 px-4 py-3 text-sm">
           <p className="text-red-700">
-            {failed.length} {failed.length === 1 ? 'email' : 'emails'} could not be sent. {failed[0].error}
+            {failed.length} {failed.length === 1 ? 'email' : 'emails'} could not be sent. {/535|invalid login/i.test(failed[0].error || '') ? 'Gmail did not accept the login. Fix the App Password in Settings, then send them again.' : failed[0].error}
           </p>
           <button type="button" className="btn-secondary" disabled={busy} onClick={() => act('retry')}>
             {busy === 'retry' ? <Spinner /> : <Send className="h-4 w-4" />} Send again
