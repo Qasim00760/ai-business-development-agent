@@ -68,6 +68,17 @@ export async function handleQualificationReply(lead, inbound) {
     temperature: 0,
   });
   const answers = { ...(lead.qualification?.answers || {}), ...(data.answers || {}) };
+  // Models sometimes return "Yes", true or leave fit empty. Normalise it, and when every question
+  // has an answer and the owner set no fit rules, the lead is a fit.
+  let fit = String(data.fit ?? '').trim().toLowerCase();
+  if (data.fit === true) fit = 'yes';
+  if (data.fit === false) fit = 'no';
+  const answeredAll = questions.every((q) => String(answers[q] || '').trim());
+  const missing = (data.missing || []).filter((q) => !String(answers[q] || '').trim());
+  if (fit !== 'yes' && fit !== 'no' && answeredAll && !campaign.qualification?.criteria) fit = 'yes';
+  data.fit = fit;
+  data.missing = missing;
+  if (fit === 'yes' && !data.reason) data.reason = 'Answered every qualifying question.';
   const qualification = { ...(lead.qualification || {}), answers, fit: data.fit, reason: data.reason, judgedAt: new Date().toISOString() };
   const base = { campaignId: campaign.id, leadId: lead.id, agent: 'qualification' };
 
