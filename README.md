@@ -21,7 +21,7 @@ Which tool each agent uses and why is explained in [docs/tools.md](docs/tools.md
 - Frontend: React 19, Vite, Tailwind CSS 4, React Router
 - Backend: Node.js 20+, Express 5, deployed as a Vercel serverless function
 - Database: Supabase (PostgreSQL)
-- Language models: Groq (Llama 3.3 70B) with Gemini 2.5 Flash as backup
+- Language models: Groq (GPT OSS 120B) with Gemini 3.5 Flash Lite as backup
 - Lead data: Apollo.io and Hunter.io APIs, CSV import with Papa Parse
 - Email: Gmail SMTP with Nodemailer, Gmail IMAP with ImapFlow and Mailparser
 - Calendar: Cal.com API v2

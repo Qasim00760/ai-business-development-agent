@@ -30,16 +30,25 @@ function parseJson(text) {
 }
 
 async function callGroq(system, user, temperature) {
-  const res = await groq.chat.completions.create({
+  const isReasoning = config.ai.groqModel.startsWith('openai/gpt-oss');
+  const base = {
     model: config.ai.groqModel,
     temperature,
-    response_format: { type: 'json_object' },
+    ...(isReasoning ? { reasoning_effort: 'low', include_reasoning: false } : {}),
     messages: [
-      { role: 'system', content: system },
+      { role: 'system', content: `${system}\nReply with one JSON object only.` },
       { role: 'user', content: user },
     ],
-  });
-  return res.choices[0].message.content;
+  };
+  try {
+    const res = await groq.chat.completions.create({ ...base, response_format: { type: 'json_object' } });
+    return res.choices[0].message.content;
+  } catch (err) {
+    // Some models do not take JSON mode; ask again without it and parse the text.
+    if (err.status !== 400) throw err;
+    const res = await groq.chat.completions.create(base);
+    return res.choices[0].message.content;
+  }
 }
 
 async function callGemini(system, user, temperature) {

@@ -27,6 +27,8 @@ function Panel({ title, text, children, actions }) {
   );
 }
 
+const SOURCE = { csv: 'CSV', apollo: 'Apollo', hunter: 'Hunter', manual: 'Manual' };
+
 function TargetSummary({ campaign }) {
   const t = campaign.target || {};
   const rows = [
@@ -214,7 +216,7 @@ function ReviewLeads({ campaign, reload, openLead }) {
                   <p className="text-xs text-muted">{l.domain}</p>
                 </td>
                 <td className="table-cell text-ink-2">{l.email || <span className="text-muted">Found during research</span>}</td>
-                <td className="table-cell capitalize text-muted">{l.source}</td>
+                <td className="table-cell text-muted">{SOURCE[l.source] || l.source}</td>
               </tr>
             ))}
           </tbody>
@@ -728,8 +730,8 @@ export default function CampaignDetail({ onChange }) {
             ]}
           />
         </div>
-        {tab === 'leads' && <LeadsTab campaignId={campaign.id} openLead={setLeadId} />}
-        {tab === 'emails' && <EmailsTab campaignId={campaign.id} />}
+        {tab === 'leads' && <LeadsTab key={`${campaign.status}-${campaign.report.funnel.found}-${campaign.updated_at}`} campaignId={campaign.id} openLead={setLeadId} />}
+        {tab === 'emails' && <EmailsTab key={`${campaign.status}-${campaign.report.emails.sent}`} campaignId={campaign.id} />}
         {tab === 'report' && <ReportTab campaign={campaign} />}
         {tab === 'activity' && <EventsTab campaignId={campaign.id} />}
       </section>

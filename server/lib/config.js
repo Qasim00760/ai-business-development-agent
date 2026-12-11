@@ -1,6 +1,21 @@
 // Reads settings from environment variables. Nothing secret is ever sent to the browser.
 const env = process.env;
 
+// Models that the providers have shut down. If one is still set in the environment, the current default is used.
+const RETIRED_MODELS = new Set([
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+  'qwen/qwen3-32b',
+  'qwen/qwen3.6-27b',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'moonshotai/kimi-k2-instruct-0905',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+]);
+const pickModel = (value, fallback) => (value && !RETIRED_MODELS.has(value.trim()) ? value.trim() : fallback);
+
 const config = {
   port: Number(env.PORT || 8787),
   appUrl: env.APP_URL || 'http://localhost:5173',
@@ -14,9 +29,9 @@ const config = {
 
   ai: {
     groqKey: env.GROQ_API_KEY || '',
-    groqModel: env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+    groqModel: pickModel(env.GROQ_MODEL, 'openai/gpt-oss-120b'),
     geminiKey: env.GEMINI_API_KEY || '',
-    geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
+    geminiModel: pickModel(env.GEMINI_MODEL, 'gemini-3.5-flash-lite'),
   },
 
   leads: {
