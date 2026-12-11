@@ -447,7 +447,7 @@ function Ready({ campaign, reload, setTab }) {
 }
 
 function Running({ campaign, reload }) {
-  const { data: messages } = useApi(`/campaigns/${campaign.id}/messages`, { poll: 30000 });
+  const { data: messages, reload: reloadMessages } = useApi(`/campaigns/${campaign.id}/messages`, { poll: 30000 });
   const [busy, setBusy] = useState(null);
   const [note, setNote] = useState(null);
   const upcoming = (messages || []).filter((m) => m.status === 'scheduled').sort((a, b) => (a.scheduled_at < b.scheduled_at ? -1 : 1));
@@ -467,6 +467,7 @@ function Running({ campaign, reload }) {
         await api.post(`/campaigns/${campaign.id}/${kind}`);
       }
       reload();
+      reloadMessages();
     } catch (err) {
       setNote({ tone: 'error', text: err.message });
     } finally {

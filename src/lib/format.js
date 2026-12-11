@@ -101,6 +101,6 @@ export function tickSummary(r) {
   for (const [key, val] of Object.entries(r)) {
     if (val && typeof val === 'object' && val.error && !errors.includes(val.error)) errors.push(val.error);
   }
-  const text = `Sent ${r.send?.sent ?? 0} emails, read ${r.replies?.checked ?? 0} new replies, wrote ${r.followups?.written ?? 0} follow ups.`;
+  const text = `Sent ${r.send?.sent ?? 0} emails, checked ${r.replies?.checked ?? 0} new messages in the inbox and found ${r.replies?.handled ?? 0} replies from leads, wrote ${r.followups?.written ?? 0} follow ups.`;
   return { text, errors };
 }
