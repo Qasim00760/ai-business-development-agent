@@ -100,6 +100,7 @@ create table if not exists app_state (
 );
 
 -- Only the server talks to the database, using the secret key.
+-- After this file, run 002_grants.sql so the server is allowed to use these tables.
 alter table campaigns enable row level security;
 alter table leads enable row level security;
 alter table messages enable row level security;

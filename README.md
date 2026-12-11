@@ -38,7 +38,7 @@ npm install
 cp .env.example .env
 ```
 
-Fill in `.env` (see the next section), then create the tables: in Supabase open SQL Editor, paste the contents of `supabase/migrations/001_schema.sql` and press Run.
+Fill in `.env` (see the next section), then create the tables: in Supabase open SQL Editor, paste the contents of `supabase/migrations/001_schema.sql` and press Run. Do the same with `supabase/migrations/002_grants.sql`, which lets the server use the tables.
 
 ```bash
 npm run dev
