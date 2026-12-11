@@ -32,13 +32,13 @@ export const BANNED_PHRASES = [
 export const STYLE_RULES = `Write like one busy professional emailing another. Rules:
 - Plain text only. No emojis, no markdown, no bullet points, no bold.
 - 60 to 110 words in the body. Short sentences. Everyday words.
-- Open with one specific detail about the reader or their company taken from the research notes. Never invent facts that are not in the notes.
+- Open with one specific detail about the reader or their company taken from the research notes. Pick a detail that relates to the reader's role and to what we offer (their products, stores, customers, online sales, hiring). Skip news about other parts of a larger group, such as energy or textile mills for a clothing brand. Never invent facts that are not in the notes.
 - One clear reason this is relevant to them, then one small, low-pressure ask (a short call or a yes/no reply).
 - No greetings like "I hope this finds you well". No flattery. No hype words such as leverage, seamless, robust, cutting-edge, revolutionize, unlock, elevate, synergy.
 - Do not use dashes as punctuation, do not join words with hyphens (write "pre IPO" as "before the IPO"), and do not use exclamation marks.
 - Do not guess what the reader needs or feels ("you will likely need", "I know how busy"). Say what you do and why it could fit them.
 - Do not mention money matters about the company such as funding amounts, IPOs or share prices, even if they are in the notes.
-- Subject line: 2 to 6 words, lowercase except names, no clickbait, no punctuation at the end.
+- Subject line: 2 to 6 words, lowercase except company names, people's names and acronyms such as AI or UK, which keep their normal spelling. No clickbait, no punctuation at the end.
 - End with one ask only. Do not add your own line about not being interested; the system adds an opt out line.
 - Sign off with the sender's first name only. Do not add a signature block or an unsubscribe line; the system adds that.`;
 
