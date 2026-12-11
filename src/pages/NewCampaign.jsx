@@ -44,6 +44,8 @@ export default function NewCampaign() {
     sendWindowStart: 9,
     sendWindowEnd: 17,
     followupDays: 3,
+    minGapMinutes: 6,
+    maxGapMinutes: 18,
     timeZone: 'Asia/Karachi',
   });
 
@@ -80,6 +82,8 @@ export default function NewCampaign() {
           sendWindowStart: Number(form.sendWindowStart),
           sendWindowEnd: Number(form.sendWindowEnd),
           followupDays: Number(form.followupDays),
+          minGapMinutes: Number(form.minGapMinutes),
+          maxGapMinutes: Math.max(Number(form.minGapMinutes), Number(form.maxGapMinutes)),
           timeZone: form.timeZone,
         },
       });
@@ -181,6 +185,14 @@ export default function NewCampaign() {
             </Field>
             <Field label="Follow up after (days)">
               <input type="number" min="1" max="14" className="input" value={form.followupDays} onChange={set('followupDays')} />
+            </Field>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Shortest gap between emails (minutes)">
+              <input type="number" min="1" max="120" className="input" value={form.minGapMinutes} onChange={set('minGapMinutes')} />
+            </Field>
+            <Field label="Longest gap between emails (minutes)" hint="Each email waits a random time between these two.">
+              <input type="number" min="1" max="240" className="input" value={form.maxGapMinutes} onChange={set('maxGapMinutes')} />
             </Field>
           </div>
           <Field label="Time zone of the leads">
