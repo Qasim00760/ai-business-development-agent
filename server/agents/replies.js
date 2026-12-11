@@ -3,6 +3,7 @@ import db from '../lib/db.js';
 import { askJson } from '../lib/llm.js';
 import { fetchNewMail } from '../lib/mailbox.js';
 import { logEvent } from '../lib/log.js';
+import { removeHyphens, ensureSignOff } from '../lib/writing.js';
 import { handleQualificationReply, sendQualifyingQuestions } from './qualification.js';
 import { handleSchedulingReply } from './scheduling.js';
 
@@ -140,7 +141,7 @@ async function draftAnswer(leadId, inbound, question) {
     kind: 'answer',
     status: 'needs_review',
     subject,
-    body: String(data.body || '').trim(),
+    body: ensureSignOff(removeHyphens(String(data.body || '').trim()), campaign.sender?.name),
     classification_note: `Answer to: ${question || 'their question'}`,
   });
 }

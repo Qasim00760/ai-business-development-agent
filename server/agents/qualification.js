@@ -2,6 +2,7 @@
 import db from '../lib/db.js';
 import { askJson } from '../lib/llm.js';
 import { logEvent } from '../lib/log.js';
+import { removeHyphens, ensureSignOff } from '../lib/writing.js';
 import { deliver } from './sender.js';
 import { offerMeetingTimes } from './scheduling.js';
 
@@ -42,7 +43,7 @@ export async function sendQualifyingQuestions(leadId, inbound) {
     temperature: 0.4,
   });
   try {
-    await sendNow({ lead, campaign, kind: 'qualify', subject: re(inbound.subject), body: String(data.body || '').trim() });
+    await sendNow({ lead, campaign, kind: 'qualify', subject: re(inbound.subject), body: ensureSignOff(removeHyphens(String(data.body || '').trim()), campaign.sender?.name) });
     await db.leads.update(lead.id, { status: 'qualifying', qualification: { ...(lead.qualification || {}), asked: questions, askedAt: new Date().toISOString(), asks: 1 } });
     await logEvent({ campaignId: campaign.id, leadId: lead.id, agent: 'qualification', action: 'questions_sent', detail: `Asked ${questions.length} qualifying questions.` });
   } catch (err) {

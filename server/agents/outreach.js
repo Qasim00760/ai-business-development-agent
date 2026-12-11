@@ -2,7 +2,8 @@
 import db from '../lib/db.js';
 import { askJson } from '../lib/llm.js';
 import { logEvent } from '../lib/log.js';
-import { STYLE_RULES, findStyleProblems, optOutLine } from '../lib/writing.js';
+import { STYLE_RULES, findStyleProblems, optOutLine, removeHyphens, ensureSignOff } from '../lib/writing.js';
+import config from '../lib/config.js';
 
 function leadBrief(lead) {
   return {
@@ -34,14 +35,18 @@ async function writeWithChecks({ system, user }) {
     problems = findStyleProblems(`${data.subject} ${data.body}`);
   }
   return {
-    subject: String(data.subject || '').trim().replace(/[.!?]+$/, ''),
-    body: String(data.body || '').trim(),
+    subject: removeHyphens(String(data.subject || '').trim().replace(/[.!?]+$/, '')),
+    body: removeHyphens(String(data.body || '').trim()),
     problems,
   };
 }
 
-function withOptOut(body) {
-  return `${body.trim()}\n\n${optOutLine()}`;
+function senderName(campaign) {
+  return campaign?.sender?.name || config.mail?.fromName || '';
+}
+
+function withOptOut(body, campaign) {
+  return `${ensureSignOff(body, senderName(campaign))}\n\n${optOutLine()}`;
 }
 
 export async function writeFirstEmail(campaign, lead, { feedback, example } = {}) {
@@ -56,7 +61,7 @@ export async function writeFirstEmail(campaign, lead, { feedback, example } = {}
     .filter(Boolean)
     .join('\n\n');
   const draft = await writeWithChecks({ system, user });
-  return { ...draft, body: withOptOut(draft.body) };
+  return { ...draft, body: withOptOut(draft.body, campaign) };
 }
 
 export async function writeFollowUp(campaign, lead, firstMessage) {
@@ -77,7 +82,7 @@ Return JSON: {"body": string}. The body starts with "Hi ${lead.first_name}," on 
     const retry = await askJson({ system, user: `${user}\n\nAvoid: ${findStyleProblems(body).join(', ')}.`, temperature: 0.5 });
     body = String(retry.data.body || body).trim();
   }
-  return { subject: replySubject(firstMessage.subject), body: withOptOut(body) };
+  return { subject: replySubject(firstMessage.subject), body: withOptOut(removeHyphens(body), campaign) };
 }
 
 export function replySubject(subject) {

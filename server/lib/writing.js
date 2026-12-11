@@ -51,9 +51,29 @@ export function findStyleProblems(text) {
   if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text)) problems.push('emoji');
   if (/!/.test(text)) problems.push('exclamation mark');
   if (/\s[—–]\s|\s--\s/.test(text)) problems.push('dash used as punctuation');
-  if (/[A-Za-z][\u2010\u2011-][A-Za-z]/.test(text)) problems.push('hyphenated word');
+  if (/[A-Za-z0-9][\u2010\u2011-][A-Za-z0-9]/.test(text)) problems.push('hyphenated word');
   if (MONEY_TALK.test(text)) problems.push('mentions company money matters (IPO, funding, shares)');
   return problems;
+}
+
+// Turns any hyphen joined words left after the rewrite into two words ("15-minute" -> "15 minute").
+// Lines with a web address or email are left alone.
+export function removeHyphens(text) {
+  return String(text || '')
+    .split('\n')
+    .map((line) => (/https?:\/\/|@/.test(line) ? line : line.replace(/([A-Za-z0-9])[\u2010\u2011-]([A-Za-z0-9])/g, '$1 $2')))
+    .join('\n');
+}
+
+// Makes sure the email ends with the sender's first name.
+export function ensureSignOff(body, senderName) {
+  const first = String(senderName || '').trim().split(/\s+/)[0];
+  const text = String(body || '').trim();
+  if (!first) return text;
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const last = (lines[lines.length - 1] || '').replace(/[.,]$/, '');
+  if (last.toLowerCase() === first.toLowerCase() || last.toLowerCase().endsWith(` ${first.toLowerCase()}`)) return text;
+  return `${text}\n\n${first}`;
 }
 
 export function optOutLine() {
