@@ -227,7 +227,7 @@ function ReviewLeads({ campaign, reload, openLead }) {
 }
 
 // Runs a batch endpoint again and again until nothing is left, showing progress.
-function useBatchRunner(url, active, onFinish) {
+function useBatchRunner(url, active, onFinish, attempt = 0) {
   const [state, setState] = useState({ running: false, done: 0, remaining: null, error: null });
   const stop = useRef(false);
   useEffect(() => {
@@ -256,7 +256,7 @@ function useBatchRunner(url, active, onFinish) {
       stop.current = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, active]);
+  }, [url, active, attempt]);
   return state;
 }
 
@@ -276,7 +276,8 @@ function Progress({ done, total }) {
 
 function Enriching({ campaign, reload }) {
   const total = campaign.report.funnel.approved;
-  const state = useBatchRunner(`/campaigns/${campaign.id}/enrich`, true, reload);
+  const [attempt, setAttempt] = useState(0);
+  const state = useBatchRunner(`/campaigns/${campaign.id}/enrich`, true, reload, attempt);
   const done = state.remaining === null ? 0 : Math.max(0, total - state.remaining);
   return (
     <Panel title="Researching each lead" text="The enrichment agent finds work emails, reads each company's website and recent news, and writes a short brief for the outreach agent.">
@@ -284,7 +285,7 @@ function Enriching({ campaign, reload }) {
       <div className="mt-3">
         <ErrorNote error={state.error} />
         {state.error && (
-          <button type="button" className="btn-secondary mt-3" onClick={reload}>
+          <button type="button" className="btn-secondary mt-3" onClick={() => setAttempt((n) => n + 1)}>
             <RefreshCw className="h-4 w-4" /> Try again
           </button>
         )}
@@ -385,7 +386,8 @@ function SampleReview({ campaign, reload }) {
 }
 
 function Drafting({ campaign, reload }) {
-  const state = useBatchRunner(`/campaigns/${campaign.id}/draft`, true, reload);
+  const [attempt, setAttempt] = useState(0);
+  const state = useBatchRunner(`/campaigns/${campaign.id}/draft`, true, reload, attempt);
   const waiting = state.remaining ?? campaign.report.statusCounts.enriched ?? 0;
   const drafted = (campaign.report.statusCounts.drafted || 0) + state.done;
   return (
@@ -393,6 +395,11 @@ function Drafting({ campaign, reload }) {
       <Progress done={drafted} total={drafted + waiting} />
       <div className="mt-3">
         <ErrorNote error={state.error} />
+        {state.error && (
+          <button type="button" className="btn-secondary mt-3" onClick={() => setAttempt((n) => n + 1)}>
+            <RefreshCw className="h-4 w-4" /> Try again
+          </button>
+        )}
       </div>
     </Panel>
   );
