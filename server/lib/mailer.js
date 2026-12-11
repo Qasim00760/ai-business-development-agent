@@ -67,7 +67,7 @@ export function isAuthError(err) {
 export function friendlyMailError(err) {
   if (!isAuthError(err)) return err;
   const e = new Error(
-    `Gmail did not accept the login for ${config.mail.user}. Make a new App Password for this account (Google Account, Security, App passwords), put it in GMAIL_APP_PASSWORD on Vercel and redeploy. Nothing was sent.`,
+    `Gmail did not accept the login for ${config.mail.user}. Make a new App Password for this account (Google Account, Security, App passwords), put it in GMAIL_APP_PASSWORD on Vercel and redeploy.`,
   );
   e.isAuth = true;
   return e;

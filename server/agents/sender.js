@@ -40,7 +40,7 @@ export async function launchCampaign(campaignId) {
     campaignId,
     agent: 'sender',
     action: 'campaign_launched',
-    detail: `${toSchedule.length} emails scheduled between ${new Date(times[0]).toUTCString()} and ${new Date(times[times.length - 1]).toUTCString()}.`,
+    detail: `${toSchedule.length} ${toSchedule.length === 1 ? 'email' : 'emails'} scheduled from ${readableTime(times[0], settings.timeZone)} to ${readableTime(times[times.length - 1], settings.timeZone)} (${settings.timeZone}).`,
   });
   return { scheduled: toSchedule.length, first: times[0], last: times[times.length - 1] };
 }
@@ -71,6 +71,10 @@ export async function deliver(message) {
 }
 
 /** Sends every scheduled email that is due. */
+function readableTime(iso, timeZone = 'UTC') {
+  return new Intl.DateTimeFormat('en-US', { timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+}
+
 export async function sendDue({ limit = 10, now = new Date() } = {}) {
   const due = await db.messages.find({ status: 'scheduled', scheduled_at: { lte: now.toISOString() } }, { order: 'scheduled_at', limit });
   let sent = 0;

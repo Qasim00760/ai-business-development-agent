@@ -136,7 +136,7 @@ export default function Overview() {
 
         <section className="card p-6">
           <h2 className="mb-4 text-sm font-semibold">Recent activity</h2>
-          <ActivityList events={events} compact />
+          <ActivityList events={(events || []).slice(0, 8)} compact />
         </section>
       </div>
     </>
