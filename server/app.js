@@ -49,6 +49,12 @@ async function getCampaign(id) {
   return c;
 }
 
+// API answers change all the time, so browsers and the CDN must not keep copies.
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 // Public
 app.get('/api/health', wrap(async (req, res) => {
   res.json({ ok: true, database: db.mode, authRequired: Boolean(config.adminPassword) });

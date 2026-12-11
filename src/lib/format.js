@@ -101,6 +101,7 @@ export function tickSummary(r) {
   for (const [key, val] of Object.entries(r)) {
     if (val && typeof val === 'object' && val.error && !errors.includes(val.error)) errors.push(val.error);
   }
-  const text = `Sent ${r.send?.sent ?? 0} emails, checked ${r.replies?.checked ?? 0} new messages in the inbox and found ${r.replies?.handled ?? 0} replies from leads, wrote ${r.followups?.written ?? 0} follow ups.`;
+  const n = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+  const text = `Sent ${n(r.send?.sent ?? 0, 'email', 'emails')}, checked ${n(r.replies?.checked ?? 0, 'new message', 'new messages')} in the inbox and found ${n(r.replies?.handled ?? 0, 'reply', 'replies')} from leads, wrote ${n(r.followups?.written ?? 0, 'follow up', 'follow ups')}.`;
   return { text, errors };
 }

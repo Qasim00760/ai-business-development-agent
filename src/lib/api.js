@@ -20,6 +20,7 @@ export class ApiError extends Error {
 async function request(method, url, body) {
   const res = await fetch(`/api${url}`, {
     method,
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', 'x-owner-key': getOwnerKey() },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
