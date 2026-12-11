@@ -82,7 +82,11 @@ export async function researchLeads(campaignId) {
     try {
       found = await fromApollo(target, wanted);
     } catch (err) {
-      errors.push(`Apollo: ${err.message}`);
+      errors.push(
+        err.status === 403
+          ? 'Apollo: your Apollo plan does not allow people search through the API (the free plan blocks it).'
+          : `Apollo: ${err.message}`,
+      );
     }
   }
   if (found.length < wanted && config.leads.hunterKey) {
@@ -91,6 +95,9 @@ export async function researchLeads(campaignId) {
     } catch (err) {
       errors.push(`Hunter: ${err.message}`);
     }
+  }
+  if (!found.length && errors.length && !config.leads.hunterKey) {
+    errors.push('Add a Hunter.io key, or import a CSV of leads.');
   }
   if (!config.leads.apolloKey && !config.leads.hunterKey) {
     errors.push('No lead database key is set. Add APOLLO_API_KEY or HUNTER_API_KEY, or import a CSV.');

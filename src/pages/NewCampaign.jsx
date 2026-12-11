@@ -130,7 +130,7 @@ export default function NewCampaign() {
             </div>
           </div>
           <Field label="How many leads to find" hint="Free plans have monthly limits, so start small.">
-            <input type="number" min="1" max="100" className="input w-32" value={form.leadCount} onChange={set('leadCount')} />
+            <input type="number" min="1" max="100" className="input max-w-32" value={form.leadCount} onChange={set('leadCount')} />
           </Field>
         </Section>
 
@@ -193,7 +193,7 @@ export default function NewCampaign() {
         </Section>
       </div>
 
-      <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-4 border-t border-line bg-canvas/95 py-4 backdrop-blur">
+      <div className="sticky bottom-0 z-10 mt-6 flex items-center justify-between gap-4 border-t border-line bg-canvas py-4">
         <div className="min-w-0 flex-1">
           <ErrorNote error={error} />
           {!error && !canSubmit && <p className="text-sm text-muted">Add job titles, your offer and the sender name to continue.</p>}

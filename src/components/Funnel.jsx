@@ -19,9 +19,11 @@ export default function Funnel({ funnel }) {
           <div key={s.key} className="grid grid-cols-[120px_1fr_88px] items-center gap-3 text-sm">
             <span className="text-ink-2">{s.label}</span>
             <div className="h-7 rounded-md bg-slate-100">
-              <div className="flex h-7 items-center rounded-md bg-brand px-2 text-xs font-semibold text-white transition-all" style={{ width: `${width}%`, opacity: 1 - i * 0.12 }}>
-                {width > 8 ? value : ''}
-              </div>
+              {value > 0 && (
+                <div className="flex h-7 items-center rounded-md bg-brand px-2 text-xs font-semibold text-white transition-all" style={{ width: `${width}%`, opacity: 1 - i * 0.12 }}>
+                  {width > 8 ? value : ''}
+                </div>
+              )}
             </div>
             <span className="text-right tabular-nums text-muted">
               <span className="font-semibold text-ink">{value}</span>
