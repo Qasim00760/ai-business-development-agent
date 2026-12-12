@@ -30,8 +30,8 @@ function applyFilters(query, filter = {}) {
 
 function supabaseTable(name) {
   return {
-    async find(filter = {}, { order = 'created_at', ascending = true, limit } = {}) {
-      let q = applyFilters(supabase.from(name).select('*'), filter);
+    async find(filter = {}, { order = 'created_at', ascending = true, limit, columns = '*' } = {}) {
+      let q = applyFilters(supabase.from(name).select(columns), filter);
       if (order) q = q.order(order, { ascending });
       if (limit) q = q.limit(limit);
       const { data, error } = await q;
@@ -122,7 +122,7 @@ let eventSeq = 1;
 function memoryTable(name) {
   const key = name === 'app_state' ? 'key' : 'id';
   return {
-    async find(filter = {}, { order = 'created_at', ascending = true, limit } = {}) {
+    async find(filter = {}, { order = 'created_at', ascending = true, limit, columns = '*' } = {}) {
       let rows = loadMemory()[name].filter((r) => matches(r, filter));
       if (order) {
         rows = rows.sort((a, b) => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import { CalendarCheck, Inbox, LayoutGrid, ListChecks, LogOut, Settings2, Target } from 'lucide-react';
 import { api, getOwnerKey, setOwnerKey } from './lib/api';
+import { clearApiCache } from './lib/useApi';
 import { Spinner } from './components/ui';
 import Overview from './pages/Overview';
 import Campaigns from './pages/Campaigns';
@@ -87,6 +88,7 @@ export default function App() {
   useEffect(() => {
     api.get('/health').then(setHealth).catch(() => setHealth({ ok: false }));
     const out = () => {
+      clearApiCache();
       setOwnerKey('');
       setSignedIn(false);
     };
@@ -131,6 +133,7 @@ export default function App() {
         counts={counts}
         authRequired={health.authRequired}
         onSignOut={() => {
+          clearApiCache();
           setOwnerKey('');
           setSignedIn(false);
         }}

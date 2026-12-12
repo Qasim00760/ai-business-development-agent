@@ -7,7 +7,7 @@ import { researchLeads, importLeads, availableSources } from './agents/research.
 import { enrichBatch } from './agents/enrichment.js';
 import { createSample, approveSample, draftBatch } from './agents/outreach.js';
 import { launchCampaign, deliver, DEFAULT_SETTINGS } from './agents/sender.js';
-import { buildReport } from './agents/report.js';
+import { buildReport, loadReportRows, reportFromRows } from './agents/report.js';
 import { bookAndConfirm } from './agents/scheduling.js';
 import { DEFAULT_QUESTIONS } from './agents/qualification.js';
 import { tick } from './worker.js';
@@ -91,9 +91,9 @@ app.get('/api/overview', wrap(async (req, res) => {
     db.meetings.find({}, { order: 'start_time', ascending: true }),
   ]);
   const upcoming = meetings.filter((m) => new Date(m.start_time) > new Date()).slice(0, 5);
-  const leadIds = [...new Set(upcoming.map((m) => m.lead_id))];
-  const leads = await Promise.all(leadIds.map((id) => db.leads.get(id)));
-  const leadMap = Object.fromEntries(leads.filter(Boolean).map((l) => [l.id, l]));
+  const leadIds = [...new Set(upcoming.map((m) => m.lead_id).filter(Boolean))];
+  const leads = leadIds.length ? await db.leads.find({ id: leadIds }, { order: null, columns: 'id,first_name,last_name,company,title' }) : [];
+  const leadMap = Object.fromEntries(leads.map((l) => [l.id, l]));
   res.json({
     campaigns,
     report,
@@ -105,11 +105,15 @@ app.get('/api/overview', wrap(async (req, res) => {
 
 // Campaigns
 app.get('/api/campaigns', wrap(async (req, res) => {
-  const campaigns = await db.campaigns.find({}, { order: 'created_at', ascending: false });
-  const withCounts = await Promise.all(
-    campaigns.map(async (c) => ({ ...c, report: await buildReport(c.id) })),
+  // One query per table for all campaigns, then split by campaign in memory.
+  const [campaigns, rows] = await Promise.all([db.campaigns.find({}, { order: 'created_at', ascending: false }), loadReportRows(null)]);
+  const pick = (list, id) => list.filter((r) => r.campaign_id === id);
+  res.json(
+    campaigns.map((c) => ({
+      ...c,
+      report: reportFromRows({ leads: pick(rows.leads, c.id), messages: pick(rows.messages, c.id), meetings: pick(rows.meetings, c.id) }),
+    })),
   );
-  res.json(withCounts);
 }));
 
 function cleanList(v) {
@@ -328,10 +332,13 @@ app.post('/api/leads/:id/book', wrap(async (req, res) => {
 
 // Inbox and approvals
 async function attachLeads(messages) {
-  const ids = [...new Set(messages.map((m) => m.lead_id))];
-  const leads = await Promise.all(ids.map((id) => db.leads.get(id)));
-  const map = Object.fromEntries(leads.filter(Boolean).map((l) => [l.id, l]));
-  const campaigns = await db.campaigns.find({});
+  const ids = [...new Set(messages.map((m) => m.lead_id).filter(Boolean))];
+  // One query for all leads and one for campaign names, instead of one query per lead.
+  const [leads, campaigns] = await Promise.all([
+    ids.length ? db.leads.find({ id: ids }, { order: null }) : [],
+    db.campaigns.find({}, { order: null, columns: 'id,name' }),
+  ]);
+  const map = Object.fromEntries(leads.map((l) => [l.id, l]));
   const cmap = Object.fromEntries(campaigns.map((c) => [c.id, c.name]));
   return messages.map((m) => ({ ...m, lead: map[m.lead_id] || null, campaign_name: cmap[m.campaign_id] || '' }));
 }

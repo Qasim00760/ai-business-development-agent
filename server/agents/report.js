@@ -6,9 +6,29 @@ const REPLIED = ['interested', 'not_interested', 'question', 'qualifying', 'qual
 const POSITIVE = ['interested', 'qualifying', 'qualified', 'scheduling', 'meeting_booked'];
 const QUALIFIED = ['qualified', 'scheduling', 'meeting_booked'];
 
-export async function buildReport(campaignId) {
+// Only the columns the numbers need, so the report does not pull every email body.
+export const REPORT_COLUMNS = {
+  leads: 'id,campaign_id,status',
+  messages: 'id,campaign_id,direction,status,kind,sent_at,classification',
+  meetings: 'id,campaign_id',
+};
+
+export async function loadReportRows(campaignId) {
   const filter = campaignId ? { campaign_id: campaignId } : {};
-  const [leads, messages, meetings] = await Promise.all([db.leads.find(filter), db.messages.find(filter), db.meetings.find(filter)]);
+  const [leads, messages, meetings] = await Promise.all([
+    db.leads.find(filter, { order: null, columns: REPORT_COLUMNS.leads }),
+    db.messages.find(filter, { order: null, columns: REPORT_COLUMNS.messages }),
+    db.meetings.find(filter, { order: null, columns: REPORT_COLUMNS.meetings }),
+  ]);
+  return { leads, messages, meetings };
+}
+
+export async function buildReport(campaignId) {
+  return reportFromRows(await loadReportRows(campaignId));
+}
+
+/** Builds the numbers from rows already loaded (used to report on many campaigns with one query each). */
+export function reportFromRows({ leads, messages, meetings }) {
   const by = (list) => leads.filter((l) => list.includes(l.status)).length;
   const sentMessages = messages.filter((m) => m.direction === 'out' && m.status === 'sent');
   const inbound = messages.filter((m) => m.direction === 'in');
