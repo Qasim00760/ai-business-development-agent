@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import { CalendarCheck, Inbox, LayoutGrid, ListChecks, LogOut, Settings2, Target } from 'lucide-react';
 import { api, getOwnerKey, setOwnerKey } from './lib/api';
@@ -96,13 +96,22 @@ export default function App() {
 
   const ready = health && (!health.authRequired || signedIn);
 
+  // Keep the same object when the number has not changed, so pages that report the count
+  // do not make the whole app render again and again (that froze navigation).
+  const setApprovalCount = useCallback((n) => {
+    setCounts((c) => (c.approvals === n ? c : { ...c, approvals: n }));
+  }, []);
+  const refreshApprovals = useCallback(() => {
+    api.get('/approvals').then((a) => setApprovalCount(a.length)).catch(() => {});
+  }, [setApprovalCount]);
+
   useEffect(() => {
     if (!ready) return undefined;
-    const load = () => api.get('/approvals').then((a) => setCounts({ approvals: a.length })).catch(() => {});
+    const load = refreshApprovals;
     load();
     const t = setInterval(load, 30000);
     return () => clearInterval(t);
-  }, [ready]);
+  }, [ready, refreshApprovals]);
 
   if (!health) {
     return (
@@ -133,8 +142,8 @@ export default function App() {
             <Route path="/" element={<Overview />} />
             <Route path="/campaigns" element={<Campaigns />} />
             <Route path="/campaigns/new" element={<NewCampaign />} />
-            <Route path="/campaigns/:id" element={<CampaignDetail onChange={() => api.get('/approvals').then((a) => setCounts({ approvals: a.length }))} />} />
-            <Route path="/approvals" element={<Approvals onChange={(n) => setCounts({ approvals: n })} />} />
+            <Route path="/campaigns/:id" element={<CampaignDetail onChange={refreshApprovals} />} />
+            <Route path="/approvals" element={<Approvals onChange={setApprovalCount} />} />
             <Route path="/inbox" element={<InboxPage />} />
             <Route path="/meetings" element={<Meetings />} />
             <Route path="/settings" element={<Settings />} />
