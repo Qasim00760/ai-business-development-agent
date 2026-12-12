@@ -2,19 +2,11 @@
 
 A team of AI agents that finds leads for a sales team, writes a personal email to each one, follows up once, sorts the replies, asks interested leads a few qualifying questions and books a meeting on the sales rep's calendar. The business owner approves the lead list and the message style before anything is sent.
 
-## How it works
+## Live Demo
 
-1. The owner enters a target list: job titles, industry, company size and location.
-2. The research agent searches Apollo.io and Hunter.io, or the owner imports a CSV. The owner reviews the list.
-3. The enrichment agent finds each work email, reads the company website and recent news, and writes a short brief with a priority score.
-4. The outreach agent writes one sample email. The owner edits it, asks for a rewrite, or approves the style.
-5. Emails for every lead are written in that style and sent through Gmail across business hours, a few minutes apart, within a daily limit.
-6. Leads who stay quiet get one follow up with a different angle in the same thread.
-7. Replies are sorted into interested, not interested, question, out of office, automatic reply and opt out. Questions get a drafted answer that waits for the owner.
-8. Interested leads are asked the owner's qualifying questions. Good fits are offered three open times from Cal.com, and the chosen time is booked. The sales rep gets an email with the research and the answers.
-9. The dashboard shows a running report from leads found to meetings booked.
+https://ai-business-development-agent.vercel.app
 
-Which tool each agent uses and why is explained in [docs/tools.md](docs/tools.md).
+The dashboard asks for the owner password, because it can send real email. Ask me for the password to try the full flow.
 
 ## Tech Stack
 
@@ -82,6 +74,20 @@ Import the repository in Vercel, add the environment variables from `.env`, and 
 | `CALCOM_BOOKING_URL` | `https://cal.com/yourname/intro-call` | Link sent when no offered time works |
 | `SALES_REP_EMAIL` | `rep@yourcompany.com` | Gets a note for every booked meeting |
 | `SALES_TIMEZONE` | `Asia/Karachi` | Time zone of the sales rep's calendar |
+
+## How it works
+
+1. The owner enters a target list: job titles, industry, company size and location.
+2. The research agent searches Apollo.io and Hunter.io, or the owner imports a CSV. The owner reviews the list.
+3. The enrichment agent finds each work email, reads the company website and recent news, and writes a short brief with a priority score.
+4. The outreach agent writes one sample email. The owner edits it, asks for a rewrite, or approves the style.
+5. Emails for every lead are written in that style and sent through Gmail across business hours, a few minutes apart, within a daily limit.
+6. Leads who stay quiet get one follow up with a different angle in the same thread.
+7. Replies are sorted into interested, not interested, question, out of office, automatic reply and opt out. Questions get a drafted answer that waits for the owner.
+8. Interested leads are asked the owner's qualifying questions. Good fits are offered three open times from Cal.com, and the chosen time is booked. The sales rep gets an email with the research and the answers.
+9. The dashboard shows a running report from leads found to meetings booked.
+
+Which tool each agent uses and why is explained in [docs/tools.md](docs/tools.md).
 
 ## Project Structure
 
