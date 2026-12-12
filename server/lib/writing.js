@@ -57,6 +57,22 @@ export function findStyleProblems(text) {
   return problems;
 }
 
+const ACRONYMS = ['AI', 'UK', 'USA', 'UAE', 'KSA', 'CRM', 'SEO', 'ERP', 'API', 'B2B', 'B2C'];
+
+// Keeps the subject in lowercase style but restores the spelling of names and acronyms,
+// and starts it with a capital letter ("ai tools for khaadi" -> "AI tools for Khaadi").
+export function fixSubjectCase(subject, names = []) {
+  let text = String(subject || '').trim();
+  if (!text) return text;
+  const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const proper = [...names.filter(Boolean).map((n) => String(n).trim()).filter((n) => n.length > 1), ...ACRONYMS]
+    .sort((a, b) => b.length - a.length);
+  for (const word of proper) {
+    text = text.replace(new RegExp(`(^|[^A-Za-z0-9])${escape(word)}(?=$|[^A-Za-z0-9])`, 'gi'), (m, pre) => `${pre}${word}`);
+  }
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 // Turns any hyphen joined words left after the rewrite into two words ("15-minute" -> "15 minute").
 // Lines with a web address or email are left alone.
 export function removeHyphens(text) {

@@ -2,7 +2,7 @@
 import db from '../lib/db.js';
 import { askJson } from '../lib/llm.js';
 import { logEvent } from '../lib/log.js';
-import { STYLE_RULES, findStyleProblems, optOutLine, removeHyphens, ensureSignOff } from '../lib/writing.js';
+import { STYLE_RULES, findStyleProblems, optOutLine, removeHyphens, ensureSignOff, fixSubjectCase } from '../lib/writing.js';
 import config from '../lib/config.js';
 
 function leadBrief(lead) {
@@ -23,7 +23,7 @@ function senderBrief(campaign) {
   return { name: s.name, role: s.role, company: s.company };
 }
 
-async function writeWithChecks({ system, user }) {
+async function writeWithChecks({ system, user, names = [] }) {
   let { data } = await askJson({ system, user, temperature: 0.7 });
   let problems = findStyleProblems(`${data.subject} ${data.body}`);
   for (let attempt = 0; attempt < 2 && problems.length; attempt += 1) {
@@ -34,7 +34,7 @@ async function writeWithChecks({ system, user }) {
     }));
     problems = findStyleProblems(`${data.subject} ${data.body}`);
   }
-  const subject = removeHyphens(String(data.subject || '').trim().replace(/[.!?]+$/, ''));
+  const subject = fixSubjectCase(removeHyphens(String(data.subject || '').trim().replace(/[.!?]+$/, '')), names);
   const body = removeHyphens(String(data.body || '').trim());
   return {
     subject,
@@ -62,7 +62,7 @@ export async function writeFirstEmail(campaign, lead, { feedback, example } = {}
   ]
     .filter(Boolean)
     .join('\n\n');
-  const draft = await writeWithChecks({ system, user });
+  const draft = await writeWithChecks({ system, user, names: [lead.company, lead.first_name, lead.last_name, campaign.sender?.company] });
   return { ...draft, body: withOptOut(draft.body, campaign) };
 }
 

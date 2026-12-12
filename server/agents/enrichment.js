@@ -6,6 +6,7 @@ import { logEvent } from '../lib/log.js';
 import * as apollo from '../lib/providers/apollo.js';
 import * as hunter from '../lib/providers/hunter.js';
 import { readCompanySite, recentNews } from '../lib/webResearch.js';
+import { MONEY_TALK } from '../lib/writing.js';
 
 // Allows tests to skip network calls.
 let research = { readCompanySite, recentNews };
@@ -84,7 +85,8 @@ export async function enrichLead(lead, campaign) {
   const enrichment = {
     website: site ? { url: site.url, title: site.title, description: site.description, error: site.error } : null,
     news,
-    hooks: Array.isArray(data.hooks) ? data.hooks.slice(0, 3) : [],
+    // The model sometimes keeps money news as a hook even when told not to, so drop it here.
+    hooks: Array.isArray(data.hooks) ? data.hooks.filter((h) => !MONEY_TALK.test(String(h))).slice(0, 3) : [],
     priority_reason: data.priority_reason || '',
     researched_at: new Date().toISOString(),
   };
