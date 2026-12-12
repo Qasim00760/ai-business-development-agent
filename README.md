@@ -1,6 +1,6 @@
 # AI Business Development Agent
 
-"AI agents that find leads, write personal outreach emails, follow up, qualify replies and book meetings for a sales team." Website mein app ka link, aur Topics: ai-agents, sales-automation, lead-generation, react, express, supabase.
+A team of AI agents that finds leads for a sales team, writes a personal email to each one, follows up once, sorts the replies, asks interested leads a few qualifying questions and books a meeting on the sales rep's calendar. The business owner approves the lead list and the message style before anything is sent.
 
 ## Live Demo
 
