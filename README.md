@@ -75,6 +75,16 @@ Import the repository in Vercel, add the environment variables from `.env`, and 
 | `SALES_REP_EMAIL` | `rep@yourcompany.com` | Gets a note for every booked meeting |
 | `SALES_TIMEZONE` | `Asia/Karachi` | Time zone of the sales rep's calendar |
 
+## Screenshots
+
+New campaign: the owner sets the target list, the offer, the sender and the sending limits.
+
+![New campaign form](docs/screenshots/new-campaign.png)
+
+Campaign page: each step from finding leads to sending, with the next emails and their send times.
+
+![Running campaign](docs/screenshots/campaign-running.png)
+
 ## How it works
 
 1. The owner enters a target list: job titles, industry, company size and location.
