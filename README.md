@@ -77,6 +77,10 @@ Import the repository in Vercel, add the environment variables from `.env`, and 
 
 ## Screenshots
 
+Overview: the running report from leads found to meetings booked, upcoming meetings and recent agent activity.
+
+![Overview](docs/screenshots/overview.png)
+
 New campaign: the owner sets the target list, the offer, the sender and the sending limits.
 
 ![New campaign form](docs/screenshots/new-campaign.png)
@@ -84,6 +88,14 @@ New campaign: the owner sets the target list, the offer, the sender and the send
 Campaign page: each step from finding leads to sending, with the next emails and their send times.
 
 ![Running campaign](docs/screenshots/campaign-running.png)
+
+Inbox: every reply sorted by the reply agent into interested, question, not interested and the other groups.
+
+![Inbox](docs/screenshots/inbox.png)
+
+Meetings: calls the scheduling agent booked on the sales rep's Cal.com calendar.
+
+![Meetings](docs/screenshots/meetings.png)
 
 ## How it works
 
