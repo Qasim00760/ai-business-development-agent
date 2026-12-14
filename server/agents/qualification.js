@@ -1,6 +1,7 @@
 // Qualification agent: asks interested leads a few short questions and decides if they fit.
 import db from '../lib/db.js';
 import { askJson } from '../lib/llm.js';
+import { writeReplyBody } from '../lib/replyWriter.js';
 import { logEvent } from '../lib/log.js';
 import { removeHyphens, ensureSignOff } from '../lib/writing.js';
 import { deliver } from './sender.js';
@@ -37,13 +38,13 @@ export async function sendQualifyingQuestions(leadId, inbound) {
   const lead = await db.leads.get(leadId);
   const campaign = await db.campaigns.get(lead.campaign_id);
   const questions = questionsFor(campaign);
-  const { data } = await askJson({
+  const text = await writeReplyBody({
     system: `The prospect replied with interest to a sales email. Write a short, warm reply in the sender's voice that thanks them in a few words and asks the listed questions so the right call can be set up. Plain text, no emojis, no hype words, no dashes as punctuation, under 110 words. Number the questions 1, 2, 3 on their own lines. Return JSON {"body": string} starting with "Hi ${lead.first_name},".`,
     user: `Sender: ${JSON.stringify(campaign.sender || {})}\nOffer: ${campaign.offer}\nTheir reply:\n${inbound.body}\nQuestions to ask:\n${questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}`,
     temperature: 0.4,
   });
   try {
-    await sendNow({ lead, campaign, kind: 'qualify', subject: re(inbound.subject), body: ensureSignOff(removeHyphens(String(data.body || '').trim()), campaign.sender?.name) });
+    await sendNow({ lead, campaign, kind: 'qualify', subject: re(inbound.subject), body: ensureSignOff(removeHyphens(text), campaign.sender?.name) });
     await db.leads.update(lead.id, { status: 'qualifying', qualification: { ...(lead.qualification || {}), asked: questions, askedAt: new Date().toISOString(), asks: 1 } });
     await logEvent({ campaignId: campaign.id, leadId: lead.id, agent: 'qualification', action: 'questions_sent', detail: `Asked ${questions.length} qualifying questions.` });
   } catch (err) {

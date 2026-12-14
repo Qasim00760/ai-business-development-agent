@@ -1,6 +1,7 @@
 // Reply agent: reads new email, matches it to a lead and decides what kind of reply it is.
 import db from '../lib/db.js';
 import { askJson } from '../lib/llm.js';
+import { writeReplyBody } from '../lib/replyWriter.js';
 import { fetchNewMail } from '../lib/mailbox.js';
 import { logEvent } from '../lib/log.js';
 import { removeHyphens, ensureSignOff } from '../lib/writing.js';
@@ -128,7 +129,7 @@ async function cancelScheduled(leadId) {
 async function draftAnswer(leadId, inbound, question) {
   const lead = await db.leads.get(leadId);
   const campaign = await db.campaigns.get(lead.campaign_id);
-  const { data } = await askJson({
+  const text = await writeReplyBody({
     system: `You answer a prospect's question about our offer in a short, honest email in the sender's voice. Plain text, no emojis, 40 to 90 words, no hype words, no dashes as punctuation. If the facts needed are not in the offer description, say you will confirm and do not invent them. End with one simple question that moves toward a short call. Return JSON {"body": string} starting with "Hi ${lead.first_name},".`,
     user: `Sender: ${JSON.stringify(campaign.sender || {})}\nOffer: ${campaign.offer}\nTheir question: ${question || inbound.body}\nTheir full reply:\n${inbound.body}`,
     temperature: 0.4,
@@ -141,7 +142,7 @@ async function draftAnswer(leadId, inbound, question) {
     kind: 'answer',
     status: 'needs_review',
     subject,
-    body: ensureSignOff(removeHyphens(String(data.body || '').trim()), campaign.sender?.name),
+    body: ensureSignOff(removeHyphens(text), campaign.sender?.name),
     classification_note: `Answer to: ${question || 'their question'}`,
   });
 }

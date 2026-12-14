@@ -78,7 +78,9 @@ export function fixSubjectCase(subject, names = []) {
 export function removeHyphens(text) {
   return String(text || '')
     .split('\n')
-    .map((line) => (/https?:\/\/|@/.test(line) ? line : line.replace(/([A-Za-z0-9])[\u2010\u2011-]([A-Za-z0-9])/g, '$1 $2')))
+    .map((line) => (/https?:\/\/|@/.test(line) ? line : line
+      .replace(/\b([Ee])[\u2010\u2011-](commerce|mail)\b/g, '$1$2')
+      .replace(/([A-Za-z0-9])[\u2010\u2011-]([A-Za-z0-9])/g, '$1 $2')))
     .join('\n');
 }
 
